@@ -460,7 +460,7 @@
             <div class="profile-grid">
               <!-- Same Profile Image kept on this page -->
               <div class="profile-avatar-box">
-                <img src="/storage/emulated/0/Download/X/HV6EnnrWsAAT2CP.jpg" alt="Deimos avatar">
+                <img src="HYOhEUMXAAAKkKS~2.jpg" alt="Deimos avatar">
               </div>
 
               <!-- Tower Profile Box matching the image -->
