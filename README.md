@@ -410,7 +410,7 @@
               <!-- Image Box -->
               <div class="profile-avatar-box">
                 <!-- CHANGE YOUR IMAGE HERE: replace "your-image.png" with your file name or image URL -->
-                <img src="/storage/emulated/0/Download/X/HV6EnnrWsAAT2CP.jpg" alt="Deimos avatar">
+                <img src="https://raw.githubusercontent.com/hhoanq12/deimos/refs/heads/main/HYOhEUMXAAAKkKS%7E2.jpg" alt="Deimos avatar">
               </div>
 
               <!-- Info Box -->
