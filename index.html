@@ -1080,10 +1080,9 @@
       anonStatus.textContent = 'Sending...';
 
       try {
-        const res = await fetch(anonForm.action, {
+        const res = await fetch('https://drawings.huyhoangt417.workers.dev/', {
           method: 'POST',
-          body: new FormData(anonForm),
-          headers: { 'Accept': 'application/json' }
+          body: new FormData(anonForm)
         });
 
         if (res.ok) {
