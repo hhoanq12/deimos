@@ -1062,6 +1062,7 @@
     });
 
     // --- Anonymous Message Form ---
+    const WORKER_URL = 'https://drawings.huyhoangt417.workers.dev/';
     const anonForm = document.getElementById('anonForm');
     const anonStatus = document.getElementById('anonStatus');
     const anonTextarea = document.getElementById('anonTextarea');
@@ -1081,7 +1082,7 @@
       anonStatus.textContent = 'Sending...';
 
       try {
-        const res = await fetch('https://drawings.huyhoangt417.workers.dev/', {
+        const res = await fetch(WORKER_URL, {
           method: 'POST',
           body: new FormData(anonForm)
         });
@@ -1122,8 +1123,6 @@
     });
 
     // --- Drawing Pad (16:9 desktop/landscape, 1:1 vertical mobile + Undo/Redo) ---
-    const WORKER_URL = 'https://drawings.huyhoangt417.workers.dev/';
-
     const canvas = document.getElementById('drawCanvas');
     const ctx = canvas.getContext('2d');
     const brushColor = document.getElementById('brushColor');
@@ -1139,9 +1138,15 @@
     const CANVAS_BG = '#fff8e7';
     let isDrawing = false;
     let isErasing = false;
+    let hasDrawn = false;
     let history = [];
     let historyIndex = -1;
     const MAX_HISTORY = 30;
+
+    function fillCanvasBackground() {
+      ctx.fillStyle = CANVAS_BG;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
     function updateHistoryButtons() {
       undoBtn.disabled = historyIndex <= 0;
@@ -1162,31 +1167,30 @@
     function restoreState(index) {
       const img = new Image();
       img.onload = () => {
-        ctx.fillStyle = CANVAS_BG;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        fillCanvasBackground();
         ctx.drawImage(img, 0, 0);
       };
       img.src = history[index];
     }
 
-    function setCanvasResolution() {
+    function setCanvasResolution(forceInit = false) {
       const isVerticalMobile = window.matchMedia('(max-width: 560px) and (orientation: portrait)').matches;
       const targetW = isVerticalMobile ? 500 : 760;
       const targetH = isVerticalMobile ? 500 : 428; // 16:9
 
-      if (canvas.width === targetW && canvas.height === targetH) return;
+      if (!forceInit && canvas.width === targetW && canvas.height === targetH) return;
 
       canvas.width = targetW;
       canvas.height = targetH;
-      ctx.fillStyle = CANVAS_BG;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      fillCanvasBackground();
       history = [];
       historyIndex = -1;
+      hasDrawn = false;
       saveState();
     }
 
-    setCanvasResolution();
-    window.addEventListener('resize', setCanvasResolution);
+    setCanvasResolution(true);
+    window.addEventListener('resize', () => setCanvasResolution(false));
 
     function getPos(e) {
       const rect = canvas.getBoundingClientRect();
@@ -1220,6 +1224,7 @@
     function finishStroke() {
       if (!isDrawing) return;
       isDrawing = false;
+      hasDrawn = true;
       saveState();
     }
 
@@ -1264,8 +1269,8 @@
     });
 
     clearCanvasBtn.addEventListener('click', () => {
-      ctx.fillStyle = CANVAS_BG;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      fillCanvasBackground();
+      hasDrawn = false;
       saveState();
       drawStatus.textContent = '';
     });
@@ -1278,7 +1283,7 @@
     });
 
     sendDrawingBtn.addEventListener('click', () => {
-      if (historyIndex <= 0) {
+      if (!hasDrawn || historyIndex <= 0) {
         drawStatus.textContent = 'Draw something first!';
         return;
       }
